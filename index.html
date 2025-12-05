@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Noktalama İşaretleri Serüveni</title>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Google Fonts: Quicksand -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+font-family: 'Quicksand', sans-serif;
+background-color: #2c3e50; /* Kara tahta rengi */
+background-image: 
+radial-gradient(#34495e 15%, transparent 16%),
+radial-gradient(#34495e 15%, transparent 16%);
+background-size: 60px 60px;
+background-position: 0 0, 30px 30px;
+overflow-x: hidden;
+touch-action: manipulation; /* Mobil dokunmatik iyileştirmesi */
+}
+
+.chalk-border {
+border: 4px solid rgba(255, 255, 255, 0.2);
+box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+}
+
+.paper-texture {
+background-color: #fdfbf7;
+background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23d1d1d1' fill-opacity='0.4'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' /%3E%3C/g%3E%3C/svg%3E");
+border-left: 6px solid #e74c3c; /* Kağıt kenar çizgisi */
+}
+
+.btn-option {
+transition: all 0.2s;
+box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.btn-option:active {
+transform: scale(0.98);
+}
+
+.shake {
+animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+@keyframes shake {
+10%, 90% { transform: translate3d(-1px, 0, 0); }
+20%, 80% { transform: translate3d(2px, 0, 0); }
+30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+40%, 60% { transform: translate3d(4px, 0, 0); }
+}
+
+.heart {
+transition: transform 0.3s ease;
+}
+.heart.lost {
+filter: grayscale(100%);
+opacity: 0.3;
+transform: scale(0.8);
+}
+
+/* Confetti Effect */
+.confetti {
+position: fixed;
+width: 10px;
+height: 10px;
+background-color: #f00;
+animation: fall linear forwards;
+z-index: 50;
+}
+@keyframes fall {
+to { transform: translateY(100vh) rotate(720deg); }
+}
+
+/* Puan Animasyonu (Floating Score) */
+.score-popup {
+position: fixed;
+font-weight: 800;
+font-size: 2.5rem; /* Biraz daha büyük */
+pointer-events: none; /* Tıklamaları engellemesin */
+animation: floatUp 0.8s ease-out forwards;
+z-index: 100;
+text-shadow: 2px 2px 0px rgba(255, 255, 255, 0.8); /* Beyaz gölge okumayı kolaylaştırır */
+transform-origin: center;
+}
+
+@keyframes floatUp {
+0% { 
+transform: translateY(0) scale(0.5); 
+opacity: 0; 
+}
+20% {
+transform: translateY(-10px) scale(1.2); 
+opacity: 1;
+}
+100% { 
+transform: translateY(-80px) scale(1); 
+opacity: 0; 
+}
+}
+</style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+<!-- Game Container -->
+<div id="game-container" class="w-full max-w-lg relative">
+
+<!-- Header: Score and Lives -->
+<div class="flex justify-between items-center mb-6 text-white bg-white/10 p-3 rounded-2xl backdrop-blur-sm chalk-border">
+<div class="flex items-center gap-2">
+<span class="text-3xl">⭐</span>
+<div class="flex flex-col">
+<span class="text-xs uppercase tracking-wider opacity-80">Puan</span>
+<span id="score-display" class="text-2xl font-bold text-yellow-400">0</span>
+</div>
+</div>
+
+<div class="flex gap-1" id="lives-container">
+<span class="heart text-2xl">❤️</span>
+<span class="heart text-2xl">❤️</span>
+<span class="heart text-2xl">❤️</span>
+<span class="heart text-2xl">❤️</span>
+</div>
+</div>
+
+<!-- Question Card -->
+<div id="question-card" class="paper-texture w-full rounded-xl p-6 mb-6 shadow-2xl relative min-h-[250px] flex flex-col justify-center transform transition-all duration-500">
+<!-- Question Number Badge -->
+<div class="absolute -top-3 -right-3 bg-blue-500 text-white w-12 h-12 rounded-full flex items-center justify-center font-bold shadow-lg border-4 border-white">
+<span id="question-number">1</span>/12
+</div>
+
+<div class="text-center">
+<p class="text-gray-500 text-sm mb-2 font-bold uppercase tracking-widest">Soru</p>
+<h2 id="question-text" class="text-2xl text-gray-800 font-bold leading-relaxed mb-6">
+Soru yükleniyor...
+</h2>
+
+<!-- Options Grid -->
+<div id="options-grid" class="grid grid-cols-1 gap-3">
+<!-- Buttons will be injected here by JS -->
+</div>
+</div>
+</div>
+
+<!-- Progress Bar -->
+<div class="w-full bg-gray-700 rounded-full h-3 mb-4 overflow-hidden border border-gray-600">
+<div id="progress-bar" class="bg-green-400 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+</div>
+
+</div>
+
+<!-- Feedback Modal (Hidden by default) -->
+<div id="modal-overlay" class="fixed inset-0 bg-black/80 flex items-center justify-center z-50 hidden backdrop-blur-sm">
+<div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center m-4 shadow-2xl border-b-8 border-blue-500 relative overflow-hidden">
+<div id="modal-icon" class="text-6xl mb-4 block">🏆</div>
+<h2 id="modal-title" class="text-3xl font-bold text-gray-800 mb-2">Tebrikler!</h2>
+<p id="modal-message" class="text-gray-600 mb-6 text-lg">Testi başarıyla tamamladın.</p>
+
+<div class="bg-gray-100 rounded-xl p-4 mb-6">
+<p class="text-sm text-gray-500">Toplam Puanın</p>
+<p id="final-score" class="text-4xl font-bold text-blue-600">100</p>
+</div>
+
+<button onclick="restartGame()" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-xl transition transform hover:scale-105 shadow-lg active:translate-y-1">
+Tekrar Oyna 🔄
+</button>
+</div>
+</div>
+
+<!-- Start Screen (Overlay) -->
+<div id="start-screen" class="fixed inset-0 bg-[#2c3e50] flex flex-col items-center justify-center z-40 text-white p-4">
+<div class="text-6xl mb-4 animate-bounce">🎒</div>
+<h1 class="text-4xl font-bold mb-2 text-center text-yellow-400">Noktalama İşaretleri</h1>
+<p class="text-xl mb-8 text-center text-gray-300">4. Sınıf İnteraktif Testi</p>
+
+<div class="bg-white/10 p-6 rounded-xl backdrop-blur mb-8 max-w-sm w-full">
+<ul class="space-y-3 text-sm">
+<li class="flex items-center gap-2"><span class="bg-green-500 p-1 rounded">✅</span> Doğru: <b>+10 Puan</b></li>
+<li class="flex items-center gap-2"><span class="bg-red-500 p-1 rounded">❌</span> Yanlış: <b>-5 Puan</b></li>
+<li class="flex items-center gap-2"><span class="bg-pink-500 p-1 rounded">❤️</span> <b>4 Canın</b> var, dikkatli ol!</li>
+</ul>
+</div>
+
+<button onclick="startGame()" class="bg-green-500 hover:bg-green-600 text-white text-xl font-bold py-4 px-12 rounded-full shadow-lg transform transition hover:scale-110 active:scale-95 border-b-4 border-green-700">
+BAŞLA! 🚀
+</button>
+</div>
+
+<script>
+// --- Oyun Verileri ---
+const questions = [
+{
+text: "Eyvah, süt yere döküldü( )",
+options: ["(.) Nokta", "(!) Ünlem", "(?) Soru İşareti", "(,) Virgül"],
+correct: 1 // (!) Ünlem
+},
+{
+text: "Pazardan elma( ) armut ve muz aldık.",
+options: ["(.) Nokta", "(!) Ünlem", "(;) Noktalı Virgül", "(,) Virgül"],
+correct: 3 // (,) Virgül
+},
+{
+text: "Ankara( )dan dayım geldi.",
+options: ["(') Kesme İşareti", "(-) Kısa Çizgi", "(,) Virgül", "(:) İki Nokta"],
+correct: 0 // (') Kesme İşareti
+},
+{
+text: "Dr( ) Ahmet Bey hastalarını muayene etti.",
+options: ["(,) Virgül", "(:) İki Nokta", "(.) Nokta", "(-) Kısa Çizgi"],
+correct: 2 // (.) Nokta (Kısaltma)
+},
+{
+text: "Atatürk dedi ki( )",
+options: ["(.) Nokta", "(!) Ünlem", "(:) İki Nokta", "(?) Soru İşareti"],
+correct: 2 // (:) İki Nokta
+},
+{
+text: "Yarışmada 1( ) oldum.",
+options: ["(.) Nokta", "(,) Virgül", "(') Kesme İşareti", "(-) Kısa Çizgi"],
+correct: 0 // (.) Nokta (Sıra bildiren)
+},
+{
+text: "Hangi dondurmayı seversin( )",
+options: ["(.) Nokta", "(!) Ünlem", "(,) Virgül", "(?) Soru İşareti"],
+correct: 3 // (?) Soru İşareti
+},
+{
+text: "Satır sonuna sığmayan kelimeler ne ile ayrılır?",
+options: ["(-) Kısa Çizgi", "(=) Eşittir", "(/) Eğik Çizgi", "(_) Alt Çizgi"],
+correct: 0 // (-) Kısa Çizgi
+},
+{
+text: "Öğretmenimiz( ) ( )Ödevlerinizi yaptınız mı?( ) diye sordu.",
+options: ["( - ) ( ' ) ( ' )", "( , ) ( \" ) ( \" )", "( . ) ( - ) ( . )", "( : ) ( - ) ( - )"],
+correct: 1 // ( , ) ( " ) ( " ) -> Öğretmenimiz, "Ödevlerinizi yaptınız mı?" diye sordu.
+},
+{
+text: "Kardeşimin doğum tarihi 15( )04( )2015'tir.",
+options: ["(,) Virgül", "(-) Kısa Çizgi", "(:) İki Nokta", "(.) Nokta"],
+correct: 3 // (.) Nokta (Tarih) - Eğik çizgi de olur ama seçeneklerde nokta daha yaygın 4. sınıf için
+},
+{
+text: "Konuşma satırlarının başına hangi işaret konur?",
+options: ["(—) Uzun Çizgi", "(-) Kısa Çizgi", "(\") Tırnak İşareti", "(:) İki Nokta"],
+correct: 0 // (—) Uzun Çizgi
+},
+{
+text: "TBMM( )nin açılışını kutladık.",
+options: ["(.) Nokta", "(') Kesme İşareti", "(,) Virgül", "(:) İki Nokta"],
+correct: 1 // (') Kesme İşareti
+}
+];
+
+// --- Oyun Değişkenleri ---
+let currentQuestionIndex = 0;
+let score = 0;
+let lives = 4;
+let isAnswering = false; // Çift tıklamayı önlemek için
+
+// --- DOM Elementleri ---
+const questionText = document.getElementById('question-text');
+const optionsGrid = document.getElementById('options-grid');
+const scoreDisplay = document.getElementById('score-display');
+const livesContainer = document.getElementById('lives-container');
+const questionNumber = document.getElementById('question-number');
+const progressBar = document.getElementById('progress-bar');
+const questionCard = document.getElementById('question-card');
+const startScreen = document.getElementById('start-screen');
+const modalOverlay = document.getElementById('modal-overlay');
+
+// --- Ses Efektleri (Opsiyonel olarak Web Audio API veya basit beep kullanabilirdik, 
+// ama sade tutmak için görsel feedback'e odaklandık) ---
+
+function startGame() {
+startScreen.classList.add('hidden');
+modalOverlay.classList.add('hidden');
+currentQuestionIndex = 0;
+score = 0;
+lives = 4;
+updateUI();
+loadQuestion();
+}
+
+function restartGame() {
+startGame();
+}
+
+function updateUI() {
+scoreDisplay.textContent = score;
+questionNumber.textContent = currentQuestionIndex + 1;
+
+// Progress Bar
+const progress = ((currentQuestionIndex) / questions.length) * 100;
+progressBar.style.width = `${progress}%`;
+
+// Lives
+const hearts = livesContainer.children;
+for (let i = 0; i < hearts.length; i++) {
+if (i < lives) {
+hearts[i].classList.remove('lost');
+} else {
+hearts[i].classList.add('lost');
+}
+}
+}
+
+function loadQuestion() {
+isAnswering = false;
+const q = questions[currentQuestionIndex];
+questionText.textContent = q.text;
+optionsGrid.innerHTML = '';
+
+// Seçenekleri karıştırıp göstermek istersek shuffle fonksiyonu eklenebilir.
+// Şu an sabit sıra.
+
+q.options.forEach((option, index) => {
+const btn = document.createElement('button');
+btn.className = `btn-option w-full bg-white hover:bg-blue-50 text-gray-700 font-bold py-4 px-6 rounded-lg border-2 border-gray-200 text-lg text-left relative overflow-hidden group`;
+btn.innerHTML = `
+<span class="inline-block w-8 h-8 rounded-full bg-blue-100 text-blue-600 text-center leading-8 mr-3 text-sm font-bold group-hover:bg-blue-200 transition-colors">
+${String.fromCharCode(65 + index)}
+</span>
+${option}
+`;
+btn.onclick = () => checkAnswer(index, btn);
+optionsGrid.appendChild(btn);
+});
+
+updateUI();
+}
+
+// --- YENİ EKLENEN FONKSİYON: Uçan Puan Göstergesi ---
+function showFloatingScore(element, text, isPositive) {
+const rect = element.getBoundingClientRect();
+const popup = document.createElement('div');
+popup.textContent = text;
+
+// Tailwind sınıfları + özel stil sınıfımız
+popup.className = `score-popup ${isPositive ? 'text-green-600' : 'text-red-500'}`;
+
+// Konumlandırma: Butonun ortasına hizala
+// (scroll sorunlarını önlemek için fixed kullandık, rect değerleri viewport'a göredir)
+const left = rect.left + (rect.width / 2) - 30; // 30px approx half width offset
+const top = rect.top + (rect.height / 2) - 20;
+
+popup.style.left = `${left}px`;
+popup.style.top = `${top}px`;
+
+document.body.appendChild(popup);
+
+// Animasyon bitince DOM'dan sil
+setTimeout(() => {
+popup.remove();
+}, 800);
+}
+
+function checkAnswer(selectedIndex, btnElement) {
+if (isAnswering) return;
+isAnswering = true;
+
+const currentQ = questions[currentQuestionIndex];
+const correctIndex = currentQ.correct;
+const buttons = optionsGrid.children;
+
+if (selectedIndex === correctIndex) {
+// DOĞRU CEVAP
+score += 10;
+
+// Uçan Puan Animasyonu (+10)
+showFloatingScore(btnElement, "+10", true);
+
+btnElement.classList.remove('bg-white', 'hover:bg-blue-50', 'border-gray-200');
+btnElement.classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+btnElement.innerHTML += '<span class="absolute right-4 top-1/2 transform -translate-y-1/2 text-2xl">✅</span>';
+
+// Kısa bir bekleme
+setTimeout(() => {
+nextQuestion();
+}, 1000);
+
+} else {
+// YANLIŞ CEVAP
+score -= 5;
+lives--;
+
+// Uçan Puan Animasyonu (-5)
+showFloatingScore(btnElement, "-5", false);
+
+// Animasyon: Titreme
+questionCard.classList.add('shake');
+setTimeout(() => questionCard.classList.remove('shake'), 500);
+
+// Buton rengi değişimi
+btnElement.classList.remove('bg-white', 'hover:bg-blue-50', 'border-gray-200');
+btnElement.classList.add('bg-red-100', 'border-red-500', 'text-red-800');
+btnElement.innerHTML += '<span class="absolute right-4 top-1/2 transform -translate-y-1/2 text-2xl">❌</span>';
+
+// Doğru cevabı göster
+buttons[correctIndex].classList.add('bg-green-50', 'border-green-300');
+
+updateUI();
+
+if (lives <= 0) {
+setTimeout(() => endGame(false), 1000);
+} else {
+setTimeout(() => nextQuestion(), 1500);
+}
+}
+}
+
+function nextQuestion() {
+currentQuestionIndex++;
+if (currentQuestionIndex < questions.length) {
+loadQuestion();
+} else {
+endGame(true);
+}
+}
+
+function endGame(isWin) {
+modalOverlay.classList.remove('hidden');
+const title = document.getElementById('modal-title');
+const message = document.getElementById('modal-message');
+const icon = document.getElementById('modal-icon');
+const finalScoreEl = document.getElementById('final-score');
+
+finalScoreEl.textContent = score;
+
+if (isWin) {
+title.textContent = "Harika İş! 🎉";
+message.textContent = "Bütün soruları tamamladın. Noktalama işaretleri ustasısın!";
+icon.textContent = "🏆";
+title.className = "text-3xl font-bold text-green-600 mb-2";
+triggerConfetti();
+} else {
+title.textContent = "Oyun Bitti 😔";
+message.textContent = "Canların tükendi. Ama üzülme, tekrar deneyebilirsin!";
+icon.textContent = "💔";
+title.className = "text-3xl font-bold text-red-600 mb-2";
+}
+}
+
+// Basit Konfeti Efekti
+function triggerConfetti() {
+const colors = ['#e74c3c', '#3498db', '#f1c40f', '#2ecc71', '#9b59b6'];
+for (let i = 0; i < 50; i++) {
+const confetti = document.createElement('div');
+confetti.classList.add('confetti');
+confetti.style.left = Math.random() * 100 + 'vw';
+confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+document.body.appendChild(confetti);
+
+// Temizlik
+setTimeout(() => confetti.remove(), 4000);
+}
+}
+
+</script>
+</body>
+</html>
